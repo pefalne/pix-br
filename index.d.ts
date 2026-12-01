@@ -23,3 +23,23 @@ export function gerarPix(opcoes: OpcoesPix): string;
 export function lerPix(payload: string): PixLido;
 export function tipoChave(chave: string): 'telefone' | 'email' | 'aleatoria' | 'cpf' | 'cnpj' | null;
 export function crc16(texto: string): string;
+
+export interface CampoPix {
+  id: string;
+  nome: string;
+  tamanho: number;
+  valor: string;
+  posicao: number;
+  filhos?: CampoPix[];
+  tipoChave?: 'telefone' | 'email' | 'aleatoria' | 'cpf' | 'cnpj' | null;
+}
+export interface InspecaoPix {
+  valido: boolean;
+  tipo: 'estatico' | 'dinamico' | null;
+  campos: CampoPix[];
+  problemas: string[];
+  crcInformado: string | null;
+  crcCalculado: string | null;
+}
+/** Explica o Pix copia e cola campo a campo e lista os problemas. Nunca lança erro. */
+export function inspecionarPix(payload: string): InspecaoPix;

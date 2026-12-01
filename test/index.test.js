@@ -1,7 +1,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { gerarPix, lerPix, tipoChave, crc16 } = require('../index.js');
+const { gerarPix, lerPix, inspecionarPix, tipoChave, crc16 } = require('../index.js');
 
 const OFICIAL = '00020126580014br.gov.bcb.pix0136123e4567-e12b-12d1-a456-4266554400005204000053039865802BR5913Fulano de Tal6008BRASILIA62070503***63041D3D';
 
@@ -55,4 +55,64 @@ test('limites do padrão: valor até 13 caracteres, chave só ASCII, valor arred
 test('e-mail com dois @ não é chave válida', () => {
   assert.equal(tipoChave('a@b@c.com'), null);
   assert.equal(tipoChave('pix@exemplo.com'), 'email');
+});
+
+test('inspecionarPix: exemplo oficial sem problemas', () => {
+  const r = inspecionarPix(OFICIAL);
+  assert.equal(r.valido, true);
+  assert.equal(r.tipo, 'estatico');
+  assert.deepEqual(r.problemas, []);
+  assert.equal(r.crcCalculado, '1D3D');
+  assert.deepEqual(r.campos.map((c) => c.id), ['00', '26', '52', '53', '58', '59', '60', '62', '63']);
+  const conta = r.campos.find((c) => c.id === '26');
+  assert.equal(conta.filhos[1].nome, 'Chave Pix');
+  assert.equal(conta.filhos[1].tipoChave, 'aleatoria');
+});
+
+test('inspecionarPix: tudo o que gerarPix produz é válido', () => {
+  const p = gerarPix({ chave: '+5581999991234', nome: 'Maria', cidade: 'Caruaru', valor: 1234.5, txid: 'A1', descricao: 'Feira', unico: true });
+  assert.deepEqual(inspecionarPix(p).problemas, []);
+});
+
+// refaz o CRC para testar só o problema de interesse
+const comCrc = (semCrc) => semCrc + crc16(semCrc);
+const montar = (pedacos) => comCrc(pedacos.join('') + '6304');
+
+test('inspecionarPix: aponta cada erro comum', () => {
+  const c26 = '26580014br.gov.bcb.pix0136123e4567-e12b-12d1-a456-426655440000';
+  const base = ['000201', c26, '52040000', '5303986', '5802BR', '5913Fulano de Tal', '6008BRASILIA', '62070503***'];
+  const com = (troca) => montar(base.map((x) => troca[x.slice(0, 2)] ?? x));
+  const tem = (r, trecho) => assert.ok(r.problemas.some((x) => x.includes(trecho)), `${trecho} em ${JSON.stringify(r.problemas)}`);
+
+  tem(inspecionarPix(OFICIAL.slice(0, -4) + 'ABCD'), 'CRC não confere');
+  tem(inspecionarPix(com({ 53: '5303840' })), 'moeda');
+  tem(inspecionarPix(com({ 54: undefined }).replace('5802BR', '540510,505802BR')), 'CRC'); // vírgula sem refazer CRC
+  tem(inspecionarPix(montar([...base.slice(0, 4), '540510,50', ...base.slice(4)])), 'sem vírgula');
+  tem(inspecionarPix(montar([...base.slice(0, 4), '54040.00', ...base.slice(4)])), 'maior que zero');
+  tem(inspecionarPix(com({ 58: '5802US' })), 'país');
+  tem(inspecionarPix(com({ 59: '5930' + 'A'.repeat(30) })), 'máximo é 25');
+  tem(inspecionarPix(com({ 60: '6016' + 'B'.repeat(16) })), 'máximo é 15');
+  tem(inspecionarPix(com({ 62: '62080504PED-' })), 'txid');
+  tem(inspecionarPix(com({ 26: '26320014br.gov.bcb.pix01108199999123' })), 'Telefone precisa de +55');
+  tem(inspecionarPix(com({ 26: '26270014BR.GOV.BCB.PIXX0105a@b.c' }).replace('0014BR.GOV.BCB.PIXX', '0015BR.GOV.BCB.PIXX')), 'campo 26');
+  tem(inspecionarPix(montar(base.slice(1))), 'começar com o campo 00');
+  tem(inspecionarPix(OFICIAL.replace('Fulano', 'Fulanó')), 'fora do padrão');
+  tem(inspecionarPix(OFICIAL.slice(0, 60)), 'cortado');
+});
+
+test('inspecionarPix: Pix dinâmico (URL no 26.25)', () => {
+  const c26 = '26' + '42' + '0014br.gov.bcb.pix' + '2520qr.exemplo.com/abc12';
+  const p = montar(['000201', '010212', c26, '52040000', '5303986', '5802BR', '5905Loja1', '6006Recife', '62070503***']);
+  const r = inspecionarPix(p);
+  assert.equal(r.tipo, 'dinamico');
+  assert.deepEqual(r.problemas, []);
+  const comHttps = montar(['000201', '26' + '50' + '0014br.gov.bcb.pix' + '2528https://qr.exemplo.com/abc12', '52040000', '5303986', '5802BR', '5905Loja1', '6006Recife', '62070503***']);
+  assert.ok(inspecionarPix(comHttps).problemas.some((x) => x.includes('https')));
+});
+
+test('inspecionarPix nunca lança erro', () => {
+  for (const ruim of [null, undefined, '', 'x', '0002', '00020126', 12345, '6304ABCD']) {
+    assert.doesNotThrow(() => inspecionarPix(ruim));
+    assert.equal(inspecionarPix(ruim).valido, false);
+  }
 });
