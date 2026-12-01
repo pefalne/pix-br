@@ -40,7 +40,7 @@ Para virar QR Code, passe o texto para qualquer gerador de QR (por exemplo o pac
 
 | Função | O que faz |
 |---|---|
-| `gerarPix(opcoes)` | Monta o texto do Pix copia e cola, com o CRC no final |
+| `gerarPix(opcoes)` | Monta o texto do Pix copia e cola, com o CRC no final (valor de 0,01 até 9.999.999.999,99) |
 | `lerPix(texto)` | Separa os campos e confere o CRC |
 | `tipoChave(chave)` | `cpf`, `cnpj`, `email`, `telefone`, `aleatoria` ou `null` |
 | `crc16(texto)` | CRC16-CCITT usado no BR Code |

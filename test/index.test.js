@@ -44,3 +44,15 @@ test('erros claros', () => {
   assert.throws(() => gerarPix({ chave: 'pix@exemplo.com', nome: 'A', cidade: 'B', valor: -1 }), /Valor/);
   assert.throws(() => gerarPix({ chave: 'pix@exemplo.com', nome: 'A', cidade: 'B', txid: 'com espaço' }), /txid/);
 });
+
+test('limites do padrão: valor até 13 caracteres, chave só ASCII, valor arredondado > 0', () => {
+  assert.throws(() => gerarPix({ chave: 'pix@exemplo.com', nome: 'A', cidade: 'B', valor: 1e13 }), /Valor/);
+  assert.ok(gerarPix({ chave: 'pix@exemplo.com', nome: 'A', cidade: 'B', valor: 9999999999.99 }));
+  assert.throws(() => gerarPix({ chave: 'joão@exemplo.com', nome: 'A', cidade: 'B' }), /Chave/);
+  assert.throws(() => gerarPix({ chave: 'pix@exemplo.com', nome: 'A', cidade: 'B', valor: 0.004 }), /Valor/);
+});
+
+test('e-mail com dois @ não é chave válida', () => {
+  assert.equal(tipoChave('a@b@c.com'), null);
+  assert.equal(tipoChave('pix@exemplo.com'), 'email');
+});

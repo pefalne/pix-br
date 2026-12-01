@@ -1,6 +1,6 @@
 {
   "name": "@pefalne/pix-br",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Gera e lê o Pix copia e cola (BR Code estático) conforme o manual do Banco Central. Sem dependências.",
   "main": "index.js",
   "types": "index.d.ts",
