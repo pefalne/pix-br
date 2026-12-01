@@ -2,7 +2,7 @@
 
 Gera e lê o **Pix copia e cola** (BR Code estático), seguindo o Manual do BR Code do Banco Central. Sem dependências.
 
-[![Testes](https://img.shields.io/github/actions/workflow/status/pefalne/pix-br/test.yml?branch=main&label=testes)](https://github.com/pefalne/pix-br/actions) [![Versão](https://img.shields.io/github/v/release/pefalne/pix-br?label=vers%C3%A3o&color=FFD60A)](https://github.com/pefalne/pix-br/releases) ![Dependências](https://img.shields.io/badge/depend%C3%AAncias-0-brightgreen) [![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-blue)](LICENSE)
+[![CI](https://img.shields.io/github/actions/workflow/status/pefalne/pix-br/ci.yml?branch=main&label=CI)](https://github.com/pefalne/pix-br/actions/workflows/ci.yml) [![CodeQL](https://img.shields.io/github/actions/workflow/status/pefalne/pix-br/codeql.yml?branch=main&label=CodeQL)](https://github.com/pefalne/pix-br/actions/workflows/codeql.yml) [![Versão](https://img.shields.io/github/v/release/pefalne/pix-br?label=vers%C3%A3o&color=FFD60A)](https://github.com/pefalne/pix-br/releases) ![Dependências](https://img.shields.io/badge/depend%C3%AAncias-0-brightgreen) [![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-blue)](LICENSE)
 
 ![inspecionarPix explicando por que o banco recusou um Pix](docs/inspecionar.png)
 
