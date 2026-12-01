@@ -26,7 +26,7 @@ function crc16(texto) {
 function tipoChave(chave) {
   const c = String(chave ?? '').trim();
   if (/^\+55\d{10,11}$/.test(c)) return 'telefone';
-  if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c)) return 'email';
+  if (/^[\x21-\x3F\x41-\x7E]+@[\x21-\x3F\x41-\x7E]+\.[\x21-\x3F\x41-\x7E]+$/.test(c)) return 'email'; // ASCII, um @ só
   if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(c)) return 'aleatoria';
   if (/^\d{11}$/.test(c)) return 'cpf';
   if (/^[0-9A-Z]{12}\d{2}$/.test(c)) return 'cnpj';
@@ -62,8 +62,10 @@ function gerarPix({ chave, nome, cidade, valor, txid, descricao, unico } = {}) {
   payload += campo('26', conta) + campo('52', '0000') + campo('53', '986');
   if (valor != null) {
     const v = Number(valor);
-    if (!Number.isFinite(v) || v <= 0) throw new Error('Valor inválido');
-    payload += campo('54', v.toFixed(2));
+    const texto = Number.isFinite(v) ? v.toFixed(2) : '';
+    // Campo 54: até 13 caracteres e maior que zero depois de arredondar para centavos.
+    if (!texto || Number(texto) <= 0 || texto.length > 13) throw new Error('Valor inválido (de 0,01 até 9.999.999.999,99)');
+    payload += campo('54', texto);
   }
   payload += campo('58', 'BR') + campo('59', n) + campo('60', c) + campo('62', campo('05', tx));
   payload += '6304';
