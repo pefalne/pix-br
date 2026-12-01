@@ -1,15 +1,38 @@
 {
   "name": "@pefalne/pix-br",
-  "version": "1.0.1",
-  "description": "Gera e lê o Pix copia e cola (BR Code estático) conforme o manual do Banco Central. Sem dependências.",
+  "version": "1.1.0",
+  "description": "Gera, lê e inspeciona o Pix copia e cola (BR Code) conforme o manual do Banco Central, apontando cada erro que faz o banco recusar o código. Sem dependências.",
   "main": "index.js",
   "types": "index.d.ts",
-  "files": ["index.js", "index.d.ts"],
-  "scripts": { "test": "node --test" },
-  "keywords": ["pix", "brcode", "qrcode", "copia-e-cola", "banco-central", "pagamento", "brasil"],
+  "files": [
+    "index.js",
+    "index.d.ts"
+  ],
+  "scripts": {
+    "test": "node --test"
+  },
+  "keywords": [
+    "banco-central",
+    "brasil",
+    "brcode",
+    "copia-e-cola",
+    "debug",
+    "emv",
+    "pagamento",
+    "pix",
+    "qrcode",
+    "validacao"
+  ],
   "author": "pefalne",
   "license": "MIT",
-  "repository": { "type": "git", "url": "https://github.com/pefalne/pix-br.git" },
-  "publishConfig": { "registry": "https://npm.pkg.github.com" },
-  "engines": { "node": ">=18" }
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/pefalne/pix-br.git"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
+  "engines": {
+    "node": ">=18"
+  }
 }
